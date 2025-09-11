@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tháp Hà Nội - Nâng cấp</title>
+<style>
+body {
+  font-family: sans-serif;
+  background: #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 30px;
+}
+h1 { margin-bottom: 10px; }
+.controls { margin-bottom: 20px; }
+.towers {
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+}
+.tower {
+  width: 150px;
+  height: 300px;
+  background: #ddd;
+  border-radius: 10px 10px 0 0;
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding-bottom: 10px;
+  transition: background 0.3s;
+}
+.tower.hover {
+  background: #ccc;
+}
+.disk {
+  height: 20px;
+  margin: 2px 0;
+  border-radius: 5px;
+  cursor: grab;
+  color: white;
+  font-weight: bold;
+  text-align: center;
+  transition: all 0.3s;
+}
+#moves { margin-top: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Tháp Hà Nội</h1>
+
+<div class="controls">
+  <label>Số đĩa: <input type="number" id="diskCount" min="1" max="8" value="4"></label>
+  <button onclick="resetGame()">Reset</button>
+</div>
+
+<div class="towers">
+  <div class="tower" id="A"></div>
+  <div class="tower" id="B"></div>
+  <div class="tower" id="C"></div>
+</div>
+
+<p>Số bước: <span id="step">0</span></p>
+
+<script>
+let n = parseInt(document.getElementById('diskCount').value);
+let moves = 0;
+let draggedDisk = null;
+
+const colors = ["#e74c3c","#f39c12","#2ecc71","#3498db","#9b59b6","#1abc9c","#9b59b6","#8e44ad"];
+
+function createDisks() {
+  const towerA = document.getElementById('A');
+  towerA.innerHTML = '';
+  for(let i=n;i>=1;i--){
+    const disk = document.createElement('div');
+    disk.className = 'disk';
+    disk.style.width = (30 + i*20) + 'px';
+    disk.style.background = colors[i % colors.length];
+    disk.textContent = i;
+    disk.draggable = true;
+    disk.addEventListener('dragstart', dragStart);
+    towerA.appendChild(disk);
+  }
+}
+
+function resetGame(){
+  n = parseInt(document.getElementById('diskCount').value);
+  moves = 0;
+  document.getElementById('step').textContent = moves;
+  createDisks();
+}
+
+function dragStart(e){
+  const tower = e.target.parentElement;
+  if(e.target !== tower.lastElementChild) {
+    e.preventDefault(); // chỉ kéo đĩa trên cùng
+  } else {
+    draggedDisk = e.target;
+  }
+}
+
+document.querySelectorAll('.tower').forEach(tower=>{
+  tower.addEventListener('dragover', e=>e.preventDefault());
+  tower.addEventListener('dragenter', e=>tower.classList.add('hover'));
+  tower.addEventListener('dragleave', e=>tower.classList.remove('hover'));
+  tower.addEventListener('drop', e=>{
+    tower.classList.remove('hover');
+    if(!draggedDisk) return;
+    const topDisk = tower.lastElementChild;
+    if(topDisk && parseInt(topDisk.textContent) < parseInt(draggedDisk.textContent)){
+      alert("Không thể đặt đĩa lớn lên đĩa nhỏ!");
+      return;
+    }
+    tower.appendChild(draggedDisk);
+    moves++;
+    document.getElementById('step').textContent = moves;
+    draggedDisk = null;
+    checkWin();
+  });
+});
+
+function checkWin(){
+  if(document.getElementById('C').children.length === n){
+    setTimeout(()=>alert(`Chúc mừng! Bạn đã hoàn thành Tháp Hà Nội trong ${moves} bước.`), 50);
+  }
+}
+
+// Khởi tạo ban đầu
+createDisks();
+</script>
+</body>
+</html>
