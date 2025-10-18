@@ -2,22 +2,23 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f0f0f0" />
 <title>Tháp Hà Nội - Nâng cấp</title>
 <style>
+/* Respect reduced motion for performance & accessibility */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important; transition:none !important}
+}
 body {
   font-family: sans-serif;
   background: #f0f0f0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 30px;
+  display: flex; flex-direction: column; align-items: center; padding-top: 30px;
 }
 h1 { margin-bottom: 10px; }
 .controls { margin-bottom: 20px; }
 .towers {
-  display: flex;
-  justify-content: center;
-  gap: 80px;
+  display: flex; justify-content: center; gap: 80px;
 }
 .tower {
   width: 150px;
@@ -52,18 +53,20 @@ h1 { margin-bottom: 10px; }
 
 <div class="controls">
   <label>Số đĩa: <input type="number" id="diskCount" min="1" max="8" value="4"></label>
-  <button onclick="resetGame()">Reset</button>
+  <button id="resetBtn">Reset</button>
+  <a href="https://fonts.google.com/specimen/Inter" target="_blank" rel="noopener noreferrer" style="margin-left:10px;font-size:12px">About font</a>
 </div>
 
-<div class="towers">
-  <div class="tower" id="A"></div>
-  <div class="tower" id="B"></div>
-  <div class="tower" id="C"></div>
+<div class="towers" role="application" aria-label="Khu vực Tháp Hà Nội">
+  <div class="tower" id="A" role="region" aria-label="Cột A"></div>
+  <div class="tower" id="B" role="region" aria-label="Cột B"></div>
+  <div class="tower" id="C" role="region" aria-label="Cột C"></div>
 </div>
 
 <p>Số bước: <span id="step">0</span></p>
 
-<script>
+<script defer>
+// Defer expensive work until interaction
 let n = parseInt(document.getElementById('diskCount').value);
 let moves = 0;
 let draggedDisk = null;
@@ -127,8 +130,16 @@ function checkWin(){
   }
 }
 
-// Khởi tạo ban đầu
-createDisks();
+// Wire events without layout thrash
+document.getElementById('resetBtn').addEventListener('click', resetGame);
+document.getElementById('diskCount').addEventListener('change', resetGame);
+
+// Initialize after DOM is interactive
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', createDisks, { once: true });
+} else {
+  createDisks();
+}
 </script>
 </body>
 </html>

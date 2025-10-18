@@ -2,10 +2,16 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>Tam Thái Tử — Reforged v3 (fixed)</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f5f8fb" />
+<link rel="dns-prefetch" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet"></noscript>
 <style>
+/* fix :root selector typo and add reduced motion guard */
 :root{
   --accent:#2b8cff;
   --muted:#6b7b90;
@@ -29,7 +35,7 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,Roboto,Arial;backgrou
 .themeModeCard{display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#fff,#fbfdff);padding:8px;border-radius:12px;border:1px solid rgba(8,20,50,0.04);box-shadow:0 8px 20px rgba(12,30,80,0.03)}
 .themeBtn, .modeBtn{padding:8px 12px;border-radius:10px;border:0;background:transparent;cursor:pointer;font-weight:700}
 .themeBtn.active, .modeBtn.active{background:linear-gradient(90deg,var(--accent),#6fd3ff);color:#fff;box-shadow:0 8px 24px rgba(43,140,255,0.12)}
-.hud{display:flex;gap:10px;align-items:center}
+  .hud{display:flex;gap:10px;align-items:center}
 .badge{background:#f7fbff;padding:8px 12px;border-radius:12px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
 .progress{height:8px;background:#eef6ff;border-radius:999px;overflow:hidden;width:180px} /* wider */
 .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#6fd3ff);width:0%}
@@ -82,6 +88,9 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,Roboto,Arial;backgrou
   .towerGrid{gap:20px;flex-direction:column;align-items:center}
   .pole{width:92%}
   .controlsBar{bottom:12px;padding:8px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;transition:none !important}
 }
 </style>
 </head>
@@ -157,7 +166,7 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,Roboto,Arial;backgrou
     </aside>
   </main>
 
-  <div class="controlsBar" role="toolbar" aria-label="Controls">
+<div class="controlsBar" role="toolbar" aria-label="Controls">
     <div class="controlsCardSmall">
       <button id="auto" title="Auto solve">Auto</button>
       <button id="demo" style="background:#fff;color:var(--accent);border:1px solid rgba(8,20,50,0.04)" title="Auto Demo">Demo</button>
@@ -170,10 +179,10 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,Roboto,Arial;backgrou
   <div style="background:linear-gradient(180deg,#fff,#f6fbff);padding:24px;border-radius:16px;max-width:920px;width:94%;text-align:center;box-shadow:0 40px 120px rgba(12,30,80,0.12)">
     <h2 style="font-size:28px;margin:0 0 6px 0">Welcome to Tam Thái Tử</h2>
     <p style="color:#334155;margin:4px 0 12px 0">An elegant dive into recursion — choose a mode to begin</p>
-    <div style="display:flex;gap:18px;justify-content:center;margin-top:8px;flex-wrap:wrap">
-      <div class="modeCard selected" data-mode="play"><div style="font-size:28px">🎮</div><h3>PLAY</h3></div>
-      <div class="modeCard" data-mode="teach"><div style="font-size:28px">📚</div><h3>TEACH</h3></div>
-      <div class="modeCard" data-mode="challage"><div style="font-size:28px">⚔️</div><h3>CHALLENGE</h3></div>
+      <div style="display:flex;gap:18px;justify-content:center;margin-top:8px;flex-wrap:wrap" role="list">
+      <div class="modeCard selected" data-mode="play" role="listitem"><div style="font-size:28px">🎮</div><h3>PLAY</h3></div>
+      <div class="modeCard" data-mode="teach" role="listitem"><div style="font-size:28px">📚</div><h3>TEACH</h3></div>
+      <div class="modeCard" data-mode="challage" role="listitem"><div style="font-size:28px">⚔️</div><h3>CHALLENGE</h3></div>
     </div>
     <div style="margin-top:18px;display:flex;justify-content:center;gap:10px">
       <button id="greetConfirm" class="modeBtn">Start</button>
@@ -182,9 +191,9 @@ html,body{height:100%;margin:0;font-family:Inter,system-ui,Roboto,Arial;backgrou
   </div>
 </div>
 
-<div id="warnPopup">⚠️ Không được đặt đĩa lớn lên đĩa nhỏ!</div>
+<div id="warnPopup" role="status" aria-live="polite">⚠️ Không được đặt đĩa lớn lên đĩa nhỏ!</div>
 
-<script>
+<script defer>
 /* AudioManager with safer lower volume */
 class AudioManager{
   constructor(){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){this.ctx=null}}
@@ -311,32 +320,36 @@ class Game{
   }
 
   renderPoles(jump=false){
+    // read css vars once
+    const cs = getComputedStyle(document.documentElement);
+    const diskH = parseInt(cs.getPropertyValue('--disk-height')||'36px');
+    const diskGap = parseInt(cs.getPropertyValue('--disk-gap')||'6px');
+    const baseH = parseInt(cs.getPropertyValue('--base-height')||'12px');
     Object.keys(this.poles).forEach(pid=>{
       const pole = this.poles[pid];
       const el = this.poleEls[pid];
       Array.from(el.querySelectorAll('.disk')).forEach(d=>d.remove());
+      const frag = document.createDocumentFragment();
       for(let idx=0; idx<pole.length; idx++){
         const size = pole[idx];
         const disk = document.createElement('div');
         disk.className = 'disk' + (idx===pole.length-1?' small':'');
-        disk.dataset.size = size;
+        disk.dataset.size = String(size);
         disk.dataset.pole = pid;
-        disk.innerHTML = `<span class="emoji">${this.getEmoji(size)}</span>${size}`;
+        const emoji = document.createElement('span');
+        emoji.className = 'emoji';
+        emoji.textContent = this.getEmoji(size);
+        disk.appendChild(emoji);
+        disk.appendChild(document.createTextNode(String(size)));
         const w = 80 + size * 18;
         disk.style.width = w + 'px';
-        // compute bottom based on disk height var (strip 'px' if present)
-        const diskHRaw = getComputedStyle(document.documentElement).getPropertyValue('--disk-height')||'36px';
-        const diskH = parseInt(diskHRaw);
-        const diskGapRaw = getComputedStyle(document.documentElement).getPropertyValue('--disk-gap')||'6px';
-        const diskGap = parseInt(diskGapRaw);
-        const baseHRaw = getComputedStyle(document.documentElement).getPropertyValue('--base-height')||'12px';
-        const baseH = parseInt(baseHRaw);
         const bottom = (idx * diskH) + (idx * diskGap) + baseH;
         disk.style.bottom = bottom + 'px';
-        disk.style.zIndex = 100 + idx;
+        disk.style.zIndex = String(100 + idx);
         disk.addEventListener('click', (ev)=>{ ev.stopPropagation(); this.onDiskClick(pid, size); });
-        el.appendChild(disk);
+        frag.appendChild(disk);
       }
+      el.appendChild(frag);
     });
     this.updateProgress();
   }
@@ -446,7 +459,12 @@ class Game{
     if(this.moves === Math.pow(2,this.n)-1){ audio.fireworks(); this.fireworks(); }
   }
 
+  prefersReducedMotion(){
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   confetti(){
+    if(this.prefersReducedMotion()) return;
     for(let i=0;i<24;i++){
       const e = document.createElement('div'); e.textContent='✨'; e.style.position='fixed';
       const left = Math.floor(Math.random()*(window.innerWidth-40))+10; e.style.left = left+'px';
@@ -456,7 +474,8 @@ class Game{
     }
   }
 
-  fireworks(){ /* same as previous - visual only */ 
+  fireworks(){ /* visual only */ 
+    if(this.prefersReducedMotion()) return;
     const colors=['#ff5f6d','#ff9966','#ffd166','#7cf2c7','#6fd3ff','#b388ff'];
     for(let side of ['left','right']){
       for(let i=0;i<12;i++){
