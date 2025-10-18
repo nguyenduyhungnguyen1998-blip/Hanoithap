@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tam Thái Tử — Reforged v3 (fixed)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#2b8cff;
+  --muted:#6b7b90;
+  --bg:#f5f8fb;
+  --card:#ffffff;
+  --glass: rgba(255,255,255,0.7);
+  --danger:#ff6b6b;
+  --success:#22c55e;
+  --pole-width:220px;
+  --disk-height:36px;
+  --disk-gap:6px;
+  --base-height:12px;
+  --rod-height:180px; /* reduced for balance */
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Roboto,Arial;background:linear-gradient(180deg,#eef6ff 0%, #f8fbff 60%);color:#071428}
+.container{max-width:1200px;margin:28px auto;padding:18px;background:linear-gradient(180deg,#ffffff,#fbfdff);border-radius:14px;box-shadow:0 20px 60px rgba(12,30,80,0.06);min-height:80vh;display:flex;flex-direction:column;gap:18px}
+.header{height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;border-bottom:1px solid rgba(8,20,50,0.04)}
+.title{font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px}
+.centerControls{display:flex;gap:12px;align-items:center}
+.themeModeCard{display:flex;gap:12px;align-items:center;background:linear-gradient(180deg,#fff,#fbfdff);padding:8px;border-radius:12px;border:1px solid rgba(8,20,50,0.04);box-shadow:0 8px 20px rgba(12,30,80,0.03)}
+.themeBtn, .modeBtn{padding:8px 12px;border-radius:10px;border:0;background:transparent;cursor:pointer;font-weight:700}
+.themeBtn.active, .modeBtn.active{background:linear-gradient(90deg,var(--accent),#6fd3ff);color:#fff;box-shadow:0 8px 24px rgba(43,140,255,0.12)}
+.hud{display:flex;gap:10px;align-items:center}
+.badge{background:#f7fbff;padding:8px 12px;border-radius:12px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+.progress{height:8px;background:#eef6ff;border-radius:999px;overflow:hidden;width:180px} /* wider */
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#6fd3ff);width:0%}
+
+/* main */
+.main{display:flex;gap:18px;align-items:flex-start;padding:12px 8px;flex:1}
+.playArea{flex:1;display:flex;flex-direction:column;align-items:center;gap:12px}
+.towerWrap{width:100%;display:flex;justify-content:center;align-items:end;padding:12px 6px 20px;min-height:360px}
+.towerGrid{display:flex;gap:60px;align-items:end;justify-content:center;width:100%;max-width:920px} /* gap reduced */
+.pole{position:relative;width:var(--pole-width);height:260px;background:linear-gradient(180deg,#fff,#f7fbff);border-radius:12px;padding:12px;border:1px solid rgba(8,20,50,0.04);display:block;overflow:visible}
+.pole .rod{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--base-height) + 0px);width:14px;height:var(--rod-height);border-radius:8px;background:linear-gradient(180deg,#e8f3ff,#cfe6ff);box-shadow:inset 0 2px 6px rgba(255,255,255,0.4)}
+.pole .base{position:absolute;left:12px;right:12px;bottom:0;height:var(--base-height);background:linear-gradient(180deg,#cfcfcf,#9e9e9e);border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.2)}
+.poleHeader{position:absolute;top:10px;left:14px;font-weight:800}
+.poleEmoji{position:absolute;top:10px;right:14px;font-size:18px}
+
+/* disks are absolutely positioned inside pole */
+.disk{position:absolute;left:50%;transform:translateX(-50%);height:var(--disk-height);line-height:var(--disk-height);border-radius:999px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 12px;box-shadow:0 12px 30px rgba(12,30,80,0.08);cursor:pointer;transition:bottom .28s cubic-bezier(.2,.9,.2,1), transform .12s}
+.disk.small{height:28px;line-height:28px;font-size:13px;padding:0 8px}
+.disk .emoji{margin-right:8px}
+.controlsBar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:rgba(255,255,255,0.78);backdrop-filter:blur(6px);padding:8px 12px;border-radius:20px;display:flex;gap:10px;align-items:center;box-shadow:0 18px 50px rgba(12,30,80,0.06)}
+.controlsBar button{padding:8px 10px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:800;cursor:pointer}
+.controlsCardSmall{display:flex;gap:8px;align-items:center}
+
+/* Teach sidebar */
+.rightPanel{width:320px;min-width:260px;background:linear-gradient(180deg,#fff,#fbfdff);border-radius:12px;padding:12px;border:1px solid rgba(8,20,50,0.04);height:520px;overflow:auto}
+.rightPanel h4{margin:0 0 8px 0}
+.svg-tree{width:100%;height:420px;border-radius:8px;border:1px dashed rgba(8,20,50,0.04);background:#fcfeff;padding:6px;overflow:auto}
+
+/* greeting modal */
+.modalOverlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(2,6,23,0.55), rgba(2,6,23,0.55));display:flex;align-items:center;justify-content:center;z-index:10000;animation:fadeIn .28s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modeCard{background:linear-gradient(180deg,#fff,#fbfdff);padding:18px;border-radius:14px;margin:8px;min-width:220px;cursor:pointer;border:1px solid rgba(8,20,50,0.04);text-align:center;transition:transform .18s, box-shadow .18s}
+.modeCard:hover{transform:translateY(-10px)}
+.modeCard.selected{box-shadow:0 30px 80px rgba(43,140,255,0.08);transform:translateY(-6px)}
+.modeCard h3{margin:8px 0 0 0;font-size:18px}
+
+/* warn popup */
+#warnPopup{position:fixed;top:88px;left:50%;transform:translateX(-50%);background:#fff7f7;color:#8b1a1a;padding:10px 16px;border-radius:10px;box-shadow:0 8px 30px rgba(255,90,90,0.08);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:12000}
+#warnPopup.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* small responsive */
+@media(max-width:1024px){
+  .rightPanel{display:none}
+  .towerGrid{gap:36px}
+  .pole{width:180px}
+  .controlsBar{left:50%}
+}
+@media(max-width:640px){
+  .container{margin:10px;padding:12px}
+  .towerGrid{gap:20px;flex-direction:column;align-items:center}
+  .pole{width:92%}
+  .controlsBar{bottom:12px;padding:8px}
+}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <header class="header">
+    <div class="title">Tam Thái Tử — Tower of Hanoi</div>
+    <div class="centerControls">
+      <div class="themeModeCard" id="themeModeCard">
+        <div>
+          <button class="themeBtn active" data-theme="classic" title="Classic">Classic</button>
+          <button class="themeBtn" data-theme="burger" title="Burger">🍔</button>
+          <button class="themeBtn" data-theme="rescue" title="Rescue">🐱</button>
+        </div>
+        <div style="width:12px"></div>
+        <div>
+          <button class="modeBtn active" data-mode="play">PLAY</button>
+          <button class="modeBtn" data-mode="teach">TEACH</button>
+          <button class="modeBtn" data-mode="challage">CHALLENGE</button>
+        </div>
+      </div>
+    </div>
+    <div class="hud" id="hudTopRight" aria-live="polite">
+      <div class="badge">Moves: <span id="mv">0</span></div>
+      <div class="badge">Best: <span id="best">—</span></div>
+      <div class="badge">Time: <span id="tm">00:00</span></div>
+      <div style="width:180px"><div class="progress"><i id="prog"></i></div></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="playArea">
+      <div style="display:flex;align-items:center;gap:12px">
+        <label>Số đĩa: <input id="n" type="number" min="1" max="8" value="4" style="width:64px;padding:6px;border-radius:8px;border:1px solid #eef6ff"></label>
+        <button id="resetInline" class="themeBtn" style="background:transparent;border-radius:8px;padding:6px 10px">Reset</button>
+      </div>
+
+      <div class="towerWrap">
+        <div class="towerGrid" id="towerGrid" role="application" aria-label="Tower of Hanoi area">
+          <div class="pole" id="a" tabindex="0" role="region" aria-label="Pole A">
+            <div class="poleHeader">A</div>
+            <div class="poleEmoji">🗻</div>
+            <div class="rod"></div>
+            <div class="base"></div>
+          </div>
+          <div class="pole" id="b" tabindex="0" role="region" aria-label="Pole B">
+            <div class="poleHeader">B</div>
+            <div class="poleEmoji">🏯</div>
+            <div class="rod"></div>
+            <div class="base"></div>
+          </div>
+          <div class="pole" id="c" tabindex="0" role="region" aria-label="Pole C">
+            <div class="poleHeader">C</div>
+            <div class="poleEmoji">🏰</div>
+            <div class="rod"></div>
+            <div class="base"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="smallmuted" style="color:var(--muted);font-size:13px">Click top disk to pick → click pole to place. Wrong placement will warn.</div>
+    </section>
+
+    <aside class="rightPanel" id="teachPanel" style="display:none">
+      <h4>Recursion Tree</h4>
+      <div id="svgTree" class="svg-tree"></div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button id="learnPrev" class="themeBtn">Prev</button>
+        <button id="learnPlay" class="modeBtn">Play</button>
+        <button id="learnPause" class="themeBtn" style="display:none">Pause</button>
+        <button id="learnNext" class="themeBtn">Next</button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="controlsBar" role="toolbar" aria-label="Controls">
+    <div class="controlsCardSmall">
+      <button id="auto" title="Auto solve">Auto</button>
+      <button id="demo" style="background:#fff;color:var(--accent);border:1px solid rgba(8,20,50,0.04)" title="Auto Demo">Demo</button>
+      <button id="hint" style="background:transparent;color:var(--accent);border:1px solid rgba(8,20,50,0.04)" title="Hint">Hint</button>
+    </div>
+  </div>
+</div>
+
+<div id="greetingModal" class="modalOverlay" aria-hidden="false">
+  <div style="background:linear-gradient(180deg,#fff,#f6fbff);padding:24px;border-radius:16px;max-width:920px;width:94%;text-align:center;box-shadow:0 40px 120px rgba(12,30,80,0.12)">
+    <h2 style="font-size:28px;margin:0 0 6px 0">Welcome to Tam Thái Tử</h2>
+    <p style="color:#334155;margin:4px 0 12px 0">An elegant dive into recursion — choose a mode to begin</p>
+    <div style="display:flex;gap:18px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+      <div class="modeCard selected" data-mode="play"><div style="font-size:28px">🎮</div><h3>PLAY</h3></div>
+      <div class="modeCard" data-mode="teach"><div style="font-size:28px">📚</div><h3>TEACH</h3></div>
+      <div class="modeCard" data-mode="challage"><div style="font-size:28px">⚔️</div><h3>CHALLENGE</h3></div>
+    </div>
+    <div style="margin-top:18px;display:flex;justify-content:center;gap:10px">
+      <button id="greetConfirm" class="modeBtn">Start</button>
+      <button id="greetSkip" class="themeBtn">Skip</button>
+    </div>
+  </div>
+</div>
+
+<div id="warnPopup">⚠️ Không được đặt đĩa lớn lên đĩa nhỏ!</div>
+
+<script>
+/* AudioManager with safer lower volume */
+class AudioManager{
+  constructor(){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){this.ctx=null}}
+  tone(freq,d=0.06,vol=0.04){if(!this.ctx) return; try{const ctx=this.ctx; if(ctx.state==='suspended') ctx.resume(); const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=freq; g.gain.value=vol; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d);}catch(e){}}
+  error(){this.tone(160,0.18,0.045)}
+  move(){this.tone(620,0.06,0.035)}
+  clap(){ if(!this.ctx) return; try{ const ctx=this.ctx; const g=ctx.createGain(); g.gain.value=0.05; g.connect(ctx.destination); const o1=ctx.createOscillator(), o2=ctx.createOscillator(); o1.type='triangle'; o2.type='triangle'; o1.frequency.value=700; o2.frequency.value=500; o1.connect(g); o2.connect(g); o1.start(); o2.start(); setTimeout(()=>{o1.stop(); o2.stop()},220); }catch(e){}}
+  fireworks(){ if(!this.ctx) return; try{ const ctx=this.ctx; const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sawtooth'; o.frequency.value=220; g.gain.value=0.04; o.connect(g); g.connect(ctx.destination); o.start(); o.frequency.exponentialRampToValueAtTime(900, ctx.currentTime+0.35); setTimeout(()=>o.stop(),360); }catch(e){}}
+}
+const audio = new AudioManager();
+
+/* Solver helpers unchanged */
+class Solver{
+  static gen(n,f='a',t='c',a='b'){const s=[]; (function g(k,from,to,aux){ if(k<=0) return; g(k-1,from,aux,to); s.push([from,to]); g(k-1,aux,to,from); })(n,f,t,a); return s}
+  static buildTree(n,f='a',t='c',a='b'){let id=0; function node(k,from,to,aux,depth){ const nid='n'+(id++); const o={id:nid,k,from,to,aux,depth,children:[]}; if(k<=0) return o; o.children.push(node(k-1,from,aux,to,depth+1)); const mid={id:'n'+(id++),type:'move',from:from,to:to,k,depth}; o.children.push(mid); o.children.push(node(k-1,aux,to,from,depth+1)); return o } return node(n,f,t,a,0)}
+}
+
+/* Game with fixes */
+class Game{
+  constructor(){
+    this.n = Math.max(1, Math.min(8, parseInt(document.getElementById('n').value||4)));
+    this.poles = {a:[], b:[], c:[]};
+    this.moves = 0;
+    this.t0 = null;
+    this.timer = null;
+    this.best = JSON.parse(localStorage.getItem('hanoi_v3_best')||'{}');
+    this.board = JSON.parse(localStorage.getItem('hanoi_v3_board')||'[]');
+    this.mode = 'play';
+    this.challengeActive=false;
+    this.solverSeq=[];
+    this.autoRunning=false;
+    this.autoDemoRunning=false;
+    this.selected = null;
+    this.moveNodes = [];
+    this.treeNodes = [];
+    this.learnIndex = 0;
+    this.init();
+  }
+
+  init(){
+    this.cache();
+    this.bindUI();
+    this.reset();
+  }
+
+  cache(){
+    this.poleEls = {a:document.getElementById('a'), b:document.getElementById('b'), c:document.getElementById('c')};
+    this.mvEl = document.getElementById('mv');
+    this.bestEl = document.getElementById('best');
+    this.tmEl = document.getElementById('tm');
+    this.progEl = document.getElementById('prog');
+    this.nInput = document.getElementById('n');
+    this.teachPanel = document.getElementById('teachPanel');
+    this.svgTree = document.getElementById('svgTree');
+    this.greetingModal = document.getElementById('greetingModal');
+    this.warnPopup = document.getElementById('warnPopup');
+  }
+
+  bindUI(){
+    document.querySelectorAll('.themeBtn').forEach(b=>b.addEventListener('click', e=>{document.querySelectorAll('.themeBtn').forEach(x=>x.classList.remove('active')); b.classList.add('active');}));
+    document.querySelectorAll('.modeBtn').forEach(b=>b.addEventListener('click', e=>{document.querySelectorAll('.modeBtn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); this.mode=b.dataset.mode; this.onModeChange();}));
+    document.getElementById('resetInline').addEventListener('click', ()=>this.reset());
+    document.getElementById('auto').addEventListener('click', ()=>this.toggleAuto());
+    document.getElementById('demo').addEventListener('click', ()=>this.toggleDemo());
+    document.getElementById('hint').addEventListener('click', ()=>alert('Minimal moves: '+(Math.pow(2,this.n)-1)));
+    document.getElementById('greetConfirm').addEventListener('click', ()=>{ this.greetingModal.style.display='none'; this.onGreetingSelect()});
+    document.getElementById('greetSkip').addEventListener('click', ()=>{ this.greetingModal.style.display='none' });
+    document.getElementById('learnPlay').addEventListener('click', ()=>this.learnPlay());
+    document.getElementById('learnPrev').addEventListener('click', ()=>this.learnStep(-1));
+    document.getElementById('learnNext').addEventListener('click', ()=>this.learnStep(1));
+    document.addEventListener('keydown', (e)=>{ if(e.key.toLowerCase()==='l'){ this.toggleTeachPanel() } if(e.key==='Escape'){ this.closeAllModals() }});
+    this.nInput.addEventListener('change', ()=>{ this.n = Math.max(1, Math.min(8, parseInt(this.nInput.value||4))); this.reset(); });
+
+    Object.keys(this.poleEls).forEach(pid=>{
+      const el=this.poleEls[pid];
+      el.addEventListener('click', ()=>this.onPoleClick(pid));
+    });
+  }
+
+  /* small helpers added */
+  toggleTeachPanel(){
+    if(this.teachPanel.style.display==='none' || this.teachPanel.style.display==='') { this.teachPanel.style.display='block'; this.renderTree(); }
+    else { this.teachPanel.style.display='none'; }
+  }
+  closeAllModals(){
+    if(this.greetingModal) this.greetingModal.style.display='none';
+    if(this.teachPanel) this.teachPanel.style.display='none';
+  }
+
+  onGreetingSelect(){
+    const sel = [...document.querySelectorAll('#greetingModal .modeCard')].find(x=>x.classList.contains('selected'));
+    if(sel){ const m = sel.dataset.mode; this.mode = m; document.querySelectorAll('.modeBtn').forEach(x=>x.classList.remove('active')); const btn=[...document.querySelectorAll('.modeBtn')].find(x=>x.dataset.mode===m); if(btn) btn.classList.add('active'); }
+    this.onModeChange();
+    this.reset();
+  }
+
+  onModeChange(){
+    if(this.mode==='teach'){ this.teachPanel.style.display='block'; this.renderTree() } else { this.teachPanel.style.display='none'; }
+  }
+
+  reset(){
+    // stop active processes cleanly
+    this.stopAll();
+    // reset state
+    this.moves = 0;
+    // reset timer before updateHUD
+    if(this.timer){ clearInterval(this.timer); this.timer=null; }
+    this.t0 = null;
+    this.updateHUD();
+    this.poles = {a:[], b:[], c:[]};
+    for(let i=this.n;i>=1;i--){ this.poles.a.push(i) }
+    this.renderPoles(true);
+    this.solverSeq = [];
+    this.moveNodes = [];
+    this.selected = null;
+    this.learnIndex = 0;
+    // clear tree if teach mode
+    if(this.mode==='teach'){ this.renderTree(); } else { if(this.svgTree) this.svgTree.innerHTML=''; }
+  }
+
+  stopAll(){
+    this.autoRunning=false; this.autoDemoRunning=false;
+    if(this.timer){ clearInterval(this.timer); this.timer=null; }
+  }
+
+  renderPoles(jump=false){
+    Object.keys(this.poles).forEach(pid=>{
+      const pole = this.poles[pid];
+      const el = this.poleEls[pid];
+      Array.from(el.querySelectorAll('.disk')).forEach(d=>d.remove());
+      for(let idx=0; idx<pole.length; idx++){
+        const size = pole[idx];
+        const disk = document.createElement('div');
+        disk.className = 'disk' + (idx===pole.length-1?' small':'');
+        disk.dataset.size = size;
+        disk.dataset.pole = pid;
+        disk.innerHTML = `<span class="emoji">${this.getEmoji(size)}</span>${size}`;
+        const w = 80 + size * 18;
+        disk.style.width = w + 'px';
+        // compute bottom based on disk height var (strip 'px' if present)
+        const diskHRaw = getComputedStyle(document.documentElement).getPropertyValue('--disk-height')||'36px';
+        const diskH = parseInt(diskHRaw);
+        const diskGapRaw = getComputedStyle(document.documentElement).getPropertyValue('--disk-gap')||'6px';
+        const diskGap = parseInt(diskGapRaw);
+        const baseHRaw = getComputedStyle(document.documentElement).getPropertyValue('--base-height')||'12px';
+        const baseH = parseInt(baseHRaw);
+        const bottom = (idx * diskH) + (idx * diskGap) + baseH;
+        disk.style.bottom = bottom + 'px';
+        disk.style.zIndex = 100 + idx;
+        disk.addEventListener('click', (ev)=>{ ev.stopPropagation(); this.onDiskClick(pid, size); });
+        el.appendChild(disk);
+      }
+    });
+    this.updateProgress();
+  }
+
+  getEmoji(size){
+    const map = ['✨','🔮','🌙','⭐','🌀','🔺','🔵','⬜'];
+    return map[(size-1)%map.length]||'◆';
+  }
+
+  onDiskClick(pole,size){
+    const arr = this.poles[pole];
+    const top = arr[arr.length-1];
+    if(size !== top){ this.warnInvalid(); return; } // only top selectable
+    if(this.selected && this.selected.pole===pole){
+      this.selected = null; this.highlightPole(null);
+    } else {
+      this.selected = {pole, size};
+      this.highlightPole(pole);
+    }
+  }
+
+  highlightPole(poleId){
+    ['a','b','c'].forEach(id=>{ this.poleEls[id].style.boxShadow=''; });
+    if(poleId) this.poleEls[poleId].style.boxShadow='0 18px 48px rgba(43,140,255,0.08)';
+  }
+
+  onPoleClick(dest){
+    if(!this.selected){
+      const arr = this.poles[dest];
+      if(arr.length>0){ const top = arr[arr.length-1]; this.selected = {pole:dest,size:top}; this.highlightPole(dest); }
+      return;
+    }
+    const from = this.selected.pole;
+    if(from===dest){ this.selected=null; this.highlightPole(null); return; }
+    const size = this.selected.size;
+    if(!this.canPlace(dest,size)){ this.warnInvalid(dest); this.selected=null; this.highlightPole(null); return; }
+    this.poles[from].pop();
+    this.poles[dest].push(size);
+    this.selected = null; this.highlightPole(null);
+    this.moves++;
+    audio.move();
+    if(!this.t0){ this.t0 = Date.now(); this.timer = setInterval(()=>this.updateTime(),250); }
+    this.renderPoles();
+    this.updateHUD();
+    if(this.mode==='teach' && this.moveNodes.length){
+      const idx = this.moveNodes.findIndex(m=>m[0]===from && m[1]===dest);
+      if(idx!==-1) this.highlightTreeNode(idx);
+    }
+    if(this.poles.c.length === this.n) this.onComplete();
+  }
+
+  canPlace(dest,size){
+    const destArr = this.poles[dest];
+    if(destArr.length===0) return true;
+    return destArr[destArr.length-1] > size;
+  }
+
+  warnInvalid(destPole){
+    audio.error();
+    const wp = this.warnPopup;
+    wp.classList.add('show');
+    setTimeout(()=>wp.classList.remove('show'),1500);
+    if(destPole){
+      const el = this.poleEls[destPole];
+      if(el) el.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.2,.9,.2,1)'});
+    }
+  }
+
+  updateHUD(){
+    this.mvEl.textContent = this.moves;
+    if(this.best && this.best.moves) this.bestEl.textContent = `${this.best.moves}m / ${this.best.time}s`;
+    else this.bestEl.textContent = '—';
+  }
+
+  updateTime(){
+    if(!this.t0) return;
+    const s = Math.floor((Date.now()-this.t0)/1000);
+    this.tmEl.textContent = this.formatTime(s);
+  }
+
+  formatTime(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+
+  updateProgress(){
+    const tot = Math.pow(2,this.n)-1;
+    const pct = Math.min(100, Math.round((this.moves/tot)*100));
+    this.progEl.style.width = pct + '%';
+  }
+
+  onComplete(){
+    // compute elapsed BEFORE wiping t0
+    const tsec = this.t0 ? Math.floor((Date.now()-this.t0)/1000) : 0;
+    // stop timer
+    if(this.timer){ clearInterval(this.timer); this.timer=null; }
+    audio.clap();
+    // save best properly
+    if(!this.best.moves || this.moves < this.best.moves || (this.moves===this.best.moves && tsec < this.best.time)){
+      this.best = {moves:this.moves, time:tsec, n:this.n};
+      localStorage.setItem('hanoi_v3_best', JSON.stringify(this.best));
+    }
+    // store board entry
+    this.board.push({name:'Player',moves:this.moves,time:tsec,n:this.n,date:Date.now()});
+    localStorage.setItem('hanoi_v3_board', JSON.stringify(this.board));
+    this.updateHUD();
+    this.t0 = null;
+    // celebrate
+    this.confetti();
+    if(this.moves === Math.pow(2,this.n)-1){ audio.fireworks(); this.fireworks(); }
+  }
+
+  confetti(){
+    for(let i=0;i<24;i++){
+      const e = document.createElement('div'); e.textContent='✨'; e.style.position='fixed';
+      const left = Math.floor(Math.random()*(window.innerWidth-40))+10; e.style.left = left+'px';
+      e.style.bottom='-10px'; e.style.opacity='0.95'; e.style.zIndex=9999; document.body.appendChild(e);
+      const top = Math.floor(Math.random()*360)+80; e.animate([{transform:'translateY(0) rotate(0deg)'},{transform:`translateY(-${top}px) rotate(${Math.random()*720-360}deg)`}],{duration:1100+Math.random()*400});
+      setTimeout(()=>e.remove(),1600);
+    }
+  }
+
+  fireworks(){ /* same as previous - visual only */ 
+    const colors=['#ff5f6d','#ff9966','#ffd166','#7cf2c7','#6fd3ff','#b388ff'];
+    for(let side of ['left','right']){
+      for(let i=0;i<12;i++){
+        const f=document.createElement('div'); f.style.position='fixed'; f.style.bottom='12%'; f.style.width='10px'; f.style.height='10px'; f.style.borderRadius='50%'; f.style.background=colors[i%colors.length];
+        f.style.left = (side==='left'? 20 : window.innerWidth-30) + 'px'; f.style.zIndex=9999; document.body.appendChild(f);
+        const dx = (side==='left'? (100+Math.random()*360) : -(100+Math.random()*360));
+        f.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,-300px) scale(.5)`}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.9,.2,1)'});
+        setTimeout(()=>{ try{ f.remove() }catch(e){} },1400);
+      }
+    }
+  }
+
+  toggleAuto(){
+    if(this.autoRunning){ this.autoRunning=false; return; }
+    this.autoRunning=true;
+    this.solverSeq = Solver.gen(this.n,'a','c','b');
+    let i=0;
+    const step = ()=>{ if(!this.autoRunning) return; if(i>=this.solverSeq.length){ this.autoRunning=false; return; } const [f,t]=this.solverSeq[i++]; this.moveAnimated(f,t, ()=> setTimeout(step,260) ); }
+    step();
+  }
+
+  moveAnimated(f,t,cb){
+    if(!this.canPlace(t, this.poles[f][this.poles[f].length-1])){ this.warnInvalid(t); cb&&cb(); return; }
+    const val = this.poles[f].pop();
+    this.poles[t].push(val);
+    audio.move();
+    this.moves++; if(!this.t0){ this.t0 = Date.now(); this.timer = setInterval(()=>this.updateTime(),250); }
+    this.renderPoles();
+    this.updateHUD();
+    if(this.poles.c.length === this.n){ this.onComplete(); }
+    setTimeout(()=>cb&&cb(), 220);
+  }
+
+  toggleDemo(){
+    if(this.autoDemoRunning){ this.autoDemoRunning=false; return; }
+    this.autoDemoRunning=true;
+    this.solverSeq = Solver.gen(this.n,'a','c','b');
+    let i=0;
+    const step = ()=>{ if(!this.autoDemoRunning) return; if(i>=this.solverSeq.length){ this.autoDemoRunning=false; return; } const [f,t]=this.solverSeq[i++]; this.pulsePole(f); this.pulsePole(t); this.moveAnimated(f,t, ()=> setTimeout(step, 260) ); }
+    step();
+  }
+
+  pulsePole(id){
+    const el = this.poleEls[id];
+    if(!el) return;
+    el.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'},{transform:'translateY(0)'}],{duration:360});
+  }
+
+  renderTree(){
+    if(!this.svgTree) return;
+    this.svgTree.innerHTML = '';
+    const tree = Solver.buildTree(this.n,'a','c','b');
+    const nodes = [];
+    function collect(node){
+      if(node.type==='move'){ nodes.push(node); return; }
+      nodes.push(node);
+      if(node.children) node.children.forEach(c=>collect(c));
+    }
+    collect(tree);
+    this.moveNodes = Solver.gen(this.n,'a','c','b');
+    const wrap = document.createElement('div');
+    wrap.style.display='flex'; wrap.style.flexDirection='column'; wrap.style.gap='6px';
+    nodes.forEach((nd,idx)=>{
+      const d = document.createElement('div');
+      d.textContent = nd.type==='move' ? `move ${nd.from || ''}→${nd.to || ''}` : `k=${nd.k || ''}`;
+      d.style.padding='8px'; d.style.borderRadius='8px'; d.style.background='#fff'; d.style.border='1px solid rgba(8,20,50,0.04)';
+      d.dataset.idx = idx;
+      d.addEventListener('click', ()=>{ wrap.querySelectorAll('div').forEach(x=>x.style.boxShadow=''); d.style.boxShadow='0 6px 20px rgba(43,140,255,0.12)'; });
+      wrap.appendChild(d);
+    });
+    this.svgTree.appendChild(wrap);
+    // build flat moveNodes array for highlighting
+    const moveList=[];
+    (function collectMoves(n){ if(n.type==='move'){ moveList.push(n); return } if(n.children) n.children.forEach(c=>collectMoves(c)) })(tree);
+    this.treeNodes = moveList;
+  }
+
+  highlightTreeNode(moveIndex){
+    const list = this.svgTree.querySelectorAll('div > div');
+    if(!list || list.length===0) return;
+    let cnt=0; let target=null;
+    list.forEach((el)=>{
+      el.style.background='#fff';
+      el.style.boxShadow='';
+      if(el.textContent.trim().startsWith('move')){ if(cnt===moveIndex) target=el; cnt++; }
+    });
+    if(target){ target.style.background='linear-gradient(90deg,#dff4ff,#e6fbff)'; target.style.boxShadow='0 8px 30px rgba(43,140,255,0.12)'; }
+  }
+
+  learnPlay(){
+    this.solverSeq = Solver.gen(this.n,'a','c','b');
+    let i=0;
+    const step = ()=>{
+      if(i>=this.solverSeq.length) return;
+      const [f,t]=this.solverSeq[i];
+      this.moveAnimated(f,t, ()=>{ this.highlightTreeNode(i); i++; setTimeout(step,220); });
+    };
+    step();
+  }
+
+  learnStep(dir){
+    if(!this.solverSeq || this.solverSeq.length===0) this.solverSeq = Solver.gen(this.n,'a','c','b');
+    this.learnIndex = (typeof this.learnIndex==='undefined')?0:this.learnIndex;
+    this.learnIndex = Math.max(0, Math.min(this.solverSeq.length, this.learnIndex + dir));
+    this.poles = {a:[], b:[], c:[]};
+    for(let i=this.n;i>=1;i--) this.poles.a.push(i);
+    for(let j=0;j<this.learnIndex;j++){ const [f,t]=this.solverSeq[j]; const v=this.poles[f].pop(); this.poles[t].push(v); }
+    this.renderPoles(true);
+    this.updateHUD();
+    this.highlightTreeNode(this.learnIndex-1);
+  }
+}
+
+/* start */
+const game = new Game();
+/* greeting modal select */
+document.querySelectorAll('#greetingModal .modeCard').forEach(el=>el.addEventListener('click', ()=>{ document.querySelectorAll('#greetingModal .modeCard').forEach(x=>x.classList.remove('selected')); el.classList.add('selected'); }));
+/* prevent accidental overlay close */
+document.getElementById('greetingModal').addEventListener('click', (e)=>{ if(e.target === document.getElementById('greetingModal')){/* ignore */} });
+</script>
+</body>
+</html>
