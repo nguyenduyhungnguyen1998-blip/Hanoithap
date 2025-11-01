@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Tam Thái Tử</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stylesen1.css">
+</head>
+<body>
+  <div id="greetingPopup" class="fullscreen-overlay" role="dialog" aria-modal="true" aria-labelledby="greetingTitle">
+    <div class="box">
+      <h2 id="greetingTitle" style="margin:0">Chào mừng bạn đến với Tháp Hà Nội!</h2>
+      <div style="color:var(--muted);margin-top:8px">Để có trải nghiệm tốt nhất, bạn có muốn bật nhạc nền không?</div>
+      <div style="margin-top:12px; display:flex; justify-content:center; gap: 12px;">
+        <button id="musicYes" class="btn">Có, bật nhạc</button>
+        <button id="musicNo" class="ghost">Không, cảm ơn</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modeSelect" class="fullscreen-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+    <div class="box">
+      <h2 id="modeTitle" style="margin:0">Chọn chế độ</h2>
+      <div style="color:var(--muted);margin-top:8px">Bắt đầu bằng cách chọn một chế độ. Bạn có thể đổi lại sau.</div>
+      <div class="mode-grid" role="list">
+        <button class="mode-card" id="mode-play" role="listitem"><h3>🎮 Play</h3><p>Chơi tự do: kéo thả, tính giờ, lưu kỷ lục.</p></button>
+        <button class="mode-card" id="mode-teach" role="listitem"><h3>🎓 Teach</h3><p>Học cách giải. Game sẽ gợi ý và chờ bạn đi đúng.</p></button>
+        <button class="mode-card" id="mode-learn" role="listitem"><h3>🧠 Learn (Đệ quy)</h3><p>Trực quan hóa thuật toán, call stack & từng bước.</p></button>
+        <button class="mode-card" id="mode-challenge" role="listitem"><h3>⏱️ Challenge</h3><p>Hoàn thành trong thời hạn. 3 cấp độ Dễ/Vừa/Khó.</p></button>
+        <button class="mode-card" id="mode-sandbox" role="listitem"><h3>🚀 Sandbox</h3><p>Tùy chỉnh số cột và luật chơi của riêng bạn.</p></button>
+      </div>
+      <div style="margin-top:12px;display:flex;justify-content:center"><button id="modeStart" class="btn">Xác nhận</button></div>
+    </div>
+  </div>
+  
+  <div id="sandboxSetupPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="sandboxTitle">
+        <div class="popup-box wide sandbox-lab">
+            <h3 id="sandboxTitle" style="margin-top:0">🚀 Sandbox Custom Lab</h3>
+            <p style="color:var(--muted);margin:4px 0 16px;">Thiết kế màn chơi Tháp Hà Nội của riêng bạn.</p>
+            
+            <div class="lab-section">
+                <h4>Cấu hình Cơ bản</h4>
+                <div class="lab-controls-grid">
+                    <div class="lab-control">
+                        <label for="sandboxDisks">Số đĩa: <span id="sandboxDisksValue">4</span></label>
+                        <input type="range" id="sandboxDisks" min="2" max="8" value="4">
+                    </div>
+                    <div class="lab-control">
+                        <label for="sandboxPoles">Số cột: <span id="sandboxPolesValue">4</span></label>
+                        <input type="range" id="sandboxPoles" min="3" max="6" value="4">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="lab-section">
+                <h4>Luật chơi & Mục tiêu</h4>
+                <div class="lab-controls-grid">
+                    <div class="lab-control">
+                         <label for="sandboxRule">Quy tắc di chuyển:</label>
+                         <select id="sandboxRule">
+                            <option value="classic">Cổ điển (Không giới hạn)</option>
+                            <option value="cyclic">Tuần hoàn (Một chiều)</option>
+                            <option value="adjacent">Liền kề (Hai chiều)</option>
+                        </select>
+                        <p id="sandboxRuleDesc" class="rule-desc">Di chuyển đĩa tự do, miễn là đĩa nhỏ hơn ở trên.</p>
+                    </div>
+                    <div class="lab-control">
+                         <label for="sandboxStartPos">Vị trí ban đầu:</label>
+                         <select id="sandboxStartPos">
+                            <option value="classic">Cổ điển (Tất cả ở Cột 1)</option>
+                            <option value="spread">Trải đều (1 đĩa/cột)</option>
+                            <option value="last_pole">Đảo ngược (Tất cả ở Cột cuối)</option>
+                        </select>
+                        <p class="rule-desc">Đĩa sẽ được sắp xếp ban đầu như thế nào.</p>
+                    </div>
+                    <div class="lab-control">
+                         <label for="sandboxTarget">Mục tiêu chiến thắng:</label>
+                         <select id="sandboxTarget">
+                            <option value="any_other">Hoàn thành ở bất kỳ cột nào (trừ cột 1)</option>
+                            <option value="last_pole">Chỉ hoàn thành ở cột cuối cùng</option>
+                        </select>
+                        <p class="rule-desc">Điều kiện để tính là chiến thắng.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="popup-actions">
+                <button id="sandboxStart" class="btn">Bắt đầu Thí nghiệm</button>
+            </div>
+        </div>
+    </div>
+
+
+  <div class="app" id="app">
+    <div class="header">
+      <h1>Tam Thái Tử</h1>
+      <div id="titleDisplayContainer" class="title-container">
+        <span id="titleDisplay" class="title-badge" title="Click để xem và đổi danh hiệu">Tân Binh</span>
+      </div>
+      <div class="kv" style="margin-left: 12px; font-weight: 600;">Mode: <span id="currentModeDisplay" style="color: var(--accent);">Play</span></div>
+      <div class="topmeta">
+        <div class="badge">Moves: <span id="mv" aria-live="polite">0</span></div>
+        <div id="best-score-display" class="badge">Best (<span id="best-n">4</span> đĩa): <span id="best">—</span></div>
+        <div id="sandbox-status" class="badge" style="display: none;">Sandbox Mode</div>
+        <div class="badge">Time: <span id="tm" aria-live="polite">00:00</span></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <label>Số đĩa: <input id="n" type="number" min="1" max="8" value="4"></label>
+        <label>Theme:
+          <select id="theme" class="theme-select">
+            <option value="classic">✨ Classic</option><option value="burger">🍔 Burger</option><option value="rescue">🐱 Mèo</option><option value="neon">🌈 Neon</option><option value="dark">🌙 Dark Cozy</option>
+          </select>
+        </label>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+             <label class="kv">Âm: <input id="snd" type="checkbox" checked></label>
+             <button id="settingsBtn" class="ghost" style="padding: 6px 10px; line-height: 1;" title="Cài đặt Âm thanh">🎵</button>
+        </div>
+      </div>
+
+      <div class="row" style="align-items:center">
+        <label id="speedLabel" style="display: none;">Tốc độ (Auto/Learn):
+          <select id="spd" class="speed-select"><option value="1200">Chậm</option><option value="700" selected>Vừa</option><option value="300">Nhanh</option></select>
+        </label>
+        <button class="btn" id="reset">Reset</button>
+        <button class="ghost" id="changeMode">Đổi Chế độ</button>
+        <button class="ghost" id="undo" disabled>Undo</button>
+        <button class="ghost" id="auto">Auto-solve</button>
+        <button class="ghost" id="hint">Gợi ý</button>
+        <div style="margin-left:auto;display:flex;gap:12px;align-items:center">
+          <div class="progress" title="Tiến độ"><i id="prog"></i></div>
+          <div class="hud"><div class="kv">Hướng dẫn: <span id="hintText" aria-live="polite">—</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap-stage" id="stage">
+      </div>
+    <div class="footerNote">Mẹo: Kéo thả hoặc dùng phím số (1, 2, 3...) để chọn cọc và di chuyển đĩa. Nhấn 'Esc' để hủy.</div>
+  </div>
+
+  <div id="finish" class="finishPop"></div>
+  
+  <div id="errorPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="errorTitle">
+    <div class="popup-box error-box">
+      <div id="errorTitle" style="font-weight:800;font-size:18px;margin-bottom:8px">⚠️ Di chuyển không hợp lệ!</div>
+      <p id="errorPopupText" style="color:var(--muted);margin:0">Không được đặt đĩa lớn lên trên đĩa nhỏ hơn.</p>
+      <div class="popup-actions"><button id="errorConfirm" class="btn">Hiểu rồi</button></div>
+    </div>
+  </div>
+
+  <div id="hintPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="hintTitle">
+    <div class="popup-box">
+      <h3 id="hintTitle" style="margin-top:0">💡 Gợi ý cho bạn</h3>
+      <p id="hintTextPopup" style="margin:4px 0;line-height:1.5;"></p>
+      <div class="popup-actions"><button id="hintClose" class="btn">Đóng</button></div>
+    </div>
+  </div>
+  
+  <div id="challengeDifficultyPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="challengeTitle">
+      <div class="popup-box">
+          <h3 id="challengeTitle" style="margin-top:0">Chọn độ khó Challenge</h3>
+          <p style="color:var(--muted);margin:4px 0 12px;">Thời gian sẽ được tính dựa trên số đĩa.</p>
+          <div class="popup-actions" style="flex-direction:column;">
+              <button id="difficultyEasy" class="btn">😄 Dễ</button>
+              <button id="difficultyMedium" class="btn" style="background-color:#f39c12;">😐 Vừa</button>
+              <button id="difficultyHard" class="btn" style="background-color:#e74c3c;">🥵 Khó</button>
+          </div>
+      </div>
+  </div>
+
+  <div id="achievementsPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="achieveTitle">
+        <div class="popup-box wide">
+            <h3 id="achieveTitle" style="margin-top:0">🏆 Thành tích & Danh hiệu</h3>
+            <p style="color:var(--muted);margin:4px 0 12px;">Mở khóa thành tích để nhận danh hiệu mới. Click vào danh hiệu đã mở khóa để trang bị.</p>
+            <div id="achievementsList" class="achievements-list">
+                </div>
+            <div class="popup-actions"><button id="achievementsClose" class="btn">Đóng</button></div>
+        </div>
+    </div>
+    
+  <div id="achievementUnlockedPopup" class="finishPop" style="min-width:320px;display:flex;align-items:center;justify-content:center;flex-direction:column;"></div>
+
+  <div id="loserPopup" class="popup" style="display:none" role="alert"><div class="popup-box"><div style="font-weight:900;font-size:20px;color:#d23"></div><div style="margin-top:12px"><button id="loserClose" class="btn">Đóng</button></div></div></div>
+
+  <div id="settingsPopup" class="popup" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="popup-box wide">
+          <h3 id="settingsTitle" style="margin-top:0">🎵 Cài đặt Âm thanh Tùy chỉnh</h3>
+          <p style="color:var(--muted);margin:4px 0 16px;">Tải lên tệp âm thanh (.mp3, .wav) của riêng bạn. Các thay đổi sẽ được lưu vào bộ nhớ trình duyệt.</p>
+          <div class="settings-grid">
+              <div class="setting-item">
+                  <label for="bgmUpload">Nhạc nền (BGM):</label>
+                  <input type="file" id="bgmUpload" accept="audio/*" class="audio-upload">
+                  <span id="bgmUploadStatus" class="upload-status">Mặc định</span>
+              </div>
+              <div class="setting-item">
+                  <label for="pickupUpload">Âm thanh Nhấc đĩa:</label>
+                  <input type="file" id="pickupUpload" accept="audio/*" class="audio-upload">
+                  <span id="pickupUploadStatus" class="upload-status">Mặc định</span>
+              </div>
+               <div class="setting-item">
+                  <label for="dropUpload">Âm thanh Đặt đĩa:</label>
+                  <input type="file" id="dropUpload" accept="audio/*" class="audio-upload">
+                  <span id="dropUploadStatus" class="upload-status">Mặc định</span>
+              </div>
+               <div class="setting-item">
+                  <label for="winUpload">Âm thanh Chiến thắng:</label>
+                  <input type="file" id="winUpload" accept="audio/*" class="audio-upload">
+                  <span id="winUploadStatus" class="upload-status">Mặc định</span>
+              </div>
+          </div>
+          <div class="popup-actions" style="margin-top:20px; justify-content: space-between;">
+              <button id="settingsReset" class="ghost" style="border-color:#e74c3c; color:#e74c3c;">Khôi phục Mặc định</button>
+              <button id="settingsClose" class="btn">Đóng</button>
+          </div>
+      </div>
+  </div>
+
+
+  <audio id="bgm" loop preload="auto" data-default-src="smooth-gaming-atmosphere-323659.mp3">
+    <source src="smooth-gaming-atmosphere-323659.mp3" type="audio/mpeg">
+  </audio>
+  
+  <audio id="snd_pickup" preload="auto" data-default-src="pop-402324.mp3?filename=pop-402324.mp3">
+    <source src="pop-402324.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="snd_drop" preload="auto" data-default-src="beep-329314.mp3">
+    <source src="beep-329314.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="snd_error" preload="auto" data-default-src="error-126627.mp3">
+    <source src="error-126627.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="snd_win" preload="auto" data-default-src="votay.mp3">
+    <source src="votay.mp3" type="audio/mpeg">
+  </audio>
+
+  <audio id="snd_fireworks" preload="auto" data-default-src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2bb1d8a7a3.mp3?filename=fireworks.mp3">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2bb1d8a7a3.mp3?filename=fireworks.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="learnPanel" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="font-weight:800">Learn Trace (Đệ quy)</div>
+      <div style="font-size:13px;color:var(--muted)">n = <span id="learnN">4</span></div>
+    </div>
+    
+    <div id="pseudoCodeArea">
+        <div class="code-line" data-line="0"><b>Hanoi</b>(k, from, to, aux):</div>
+        <div class="code-line" data-line="1" style="padding-left: 1em;">IF k > 0 THEN</div>
+        <div class="code-line" data-line="2" style="padding-left: 2em;">Hanoi(k-1, from, aux, to)</div>
+        <div class="code-line" data-line="3" style="padding-left: 2em;">Move disk k from <b>from</b> to <b>to</b></div>
+        <div class="code-line" data-line="4" style="padding-left: 2em;">Hanoi(k-1, aux, to, from)</div>
+        <div class="code-line" data-line="5" style="padding-left: 1em;">END IF</div>
+    </div>
+    
+    <div id="stackArea"></div>
+    <div id="learnExplain"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;justify-content:center">
+      <button id="learnPrev" class="ghost">Prev</button>
+      <button id="learnPlay" class="btn">Play</button>
+      <button id="learnPause" class="ghost" style="display:none">Pause</button>
+      <button id="learnNext" class="ghost">Next</button>
+    </div>
+    <div style="display:flex;justify-content:center;margin-top:8px">
+      <label style="font-size:13px;color:var(--muted)">Speed:
+        <select id="learnSpeed" class="speed-select"><option value="1200">Slow</option><option value="700" selected>Medium</option><option value="300">Fast</option></select>
+      </label>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/tsparticles-confetti@2.12.0/tsparticles.confetti.bundle.min.js"></script>
+<script src="ap1.js" defer></script>
+</body>
+</html>
