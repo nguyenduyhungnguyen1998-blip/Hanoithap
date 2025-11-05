@@ -2,6 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tháp Hà Nội - Nâng cấp</title>
 <style>
 body {
@@ -30,6 +31,7 @@ h1 { margin-bottom: 10px; }
   align-items: center;
   padding-bottom: 10px;
   transition: background 0.3s;
+  contain: content;
 }
 .tower.hover {
   background: #ccc;
@@ -72,7 +74,8 @@ const colors = ["#e74c3c","#f39c12","#2ecc71","#3498db","#9b59b6","#1abc9c","#9b
 
 function createDisks() {
   const towerA = document.getElementById('A');
-  towerA.innerHTML = '';
+  towerA.textContent = '';
+  const frag = document.createDocumentFragment();
   for(let i=n;i>=1;i--){
     const disk = document.createElement('div');
     disk.className = 'disk';
@@ -81,8 +84,9 @@ function createDisks() {
     disk.textContent = i;
     disk.draggable = true;
     disk.addEventListener('dragstart', dragStart);
-    towerA.appendChild(disk);
+    frag.appendChild(disk);
   }
+  towerA.appendChild(frag);
 }
 
 function resetGame(){
